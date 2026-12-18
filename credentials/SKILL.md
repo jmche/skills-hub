@@ -80,8 +80,11 @@ with the appropriate registration link or instructions provided by the calling
 skill so they know how to obtain the value if they do not have one.
 
 ```bash
-printf "Enter CREDENTIAL_NAME (typing hidden): " && read -rs val && echo && mkdir -p ~/.agents && touch ~/.agents/.env && chmod 600 ~/.agents/.env && printf 'export CREDENTIAL_NAME="%s"\n' "$val" >> ~/.agents/.env && unset val && echo "Saved."
+printf "Enter CREDENTIAL_NAME (typing hidden): " && read -rs val && echo && mkdir -p ~/.agents && touch ~/.agents/.env && chmod 600 ~/.agents/.env && case "$val" in *"'"*) echo "Not saved: the value contains a single quote; add it to ~/.agents/.env by hand." ;; *) printf "export CREDENTIAL_NAME='%s'\n" "$val" >> ~/.agents/.env && echo "Saved." ;; esac; unset val
 ```
+
+The value is written in single quotes, so neither the shell nor `dotenv`
+expands `$` or backticks in it when the file is loaded.
 
 ## Running scripts requiring credentials
 

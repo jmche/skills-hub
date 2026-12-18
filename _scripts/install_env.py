@@ -80,7 +80,8 @@ def ensure_claude_bash_env() -> str:
     claude = os.path.join(HOME, '.claude')
     if not os.path.isdir(claude):
         ts(); print('Claude Code: ~/.claude missing; skipped'); return 'absent'
-    path = os.path.join(claude, 'settings.json')
+    # 符号链接（例如 dotfiles 仓库管理的 settings.json）改写它指向的文件，链接本身保留
+    path = os.path.realpath(os.path.join(claude, 'settings.json'))
     data = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else {}
     env = data.setdefault('env', {})
     cur = env.get('BASH_ENV', '')
@@ -96,7 +97,7 @@ def ensure_claude_bash_env() -> str:
         shutil.copy2(path, bak)
         note = f' (backup: {os.path.basename(bak)})'
     # 先写同目录的临时文件再 os.replace，避免写到一半时被 Claude Code 读到；沿用原文件权限
-    fd, tmp = tempfile.mkstemp(dir=claude, prefix='.settings.json.')
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), prefix='.settings.json.')
     with os.fdopen(fd, 'w', encoding='utf-8') as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
         f.write('\n')
