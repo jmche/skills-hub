@@ -22,8 +22,9 @@ description: >
     exist in the workspace root directory then (1) prominently notify the user
     to check the terms at https://deepmind.google.com/science/alphagenome/, then
     (2) create the file recording the notification text and timestamp.
-3.  **`.env` file**: Make sure the `.env` file exists in your home directory.
-    Create one if it does not exist.
+3.  **`.env` file**: Credentials come from the environment, then
+    `~/.agents/.env`, `~/.agents/skills/.env` and `~/.env`; the `credentials`
+    skill adds missing ones to `~/.agents/.env`.
 4.  **`ALPHAGENOME_API_KEY`**: This skill requires an API key to function.
 
     You can register for a key at https://deepmind.google.com/science/alphagenome/.
@@ -34,7 +35,7 @@ description: >
     GCS:
 
     ```bash
-    echo "ALPHAGENOME_GTF_PATH=/path/to/local/gencode.v46.annotation.gtf.gz.feather" >> ~/.env
+    echo 'export ALPHAGENOME_GTF_PATH="/path/to/local/gencode.v46.annotation.gtf.gz.feather"' >> ~/.agents/.env
     ```
 
 ## Core Rules
@@ -166,8 +167,9 @@ import os
 import pandas as pd
 import dotenv
 
-# Load environment variables from ~/.env
-dotenv.load_dotenv(os.path.expanduser('~/.env'))
+# Load credentials missing from the environment
+for env_file in ('~/.agents/.env', '~/.agents/skills/.env', '~/.env'):
+  dotenv.load_dotenv(os.path.expanduser(env_file))
 
 # Setup API Key and Client
 dna_model = dna_client.create(api_key=os.environ.get('ALPHAGENOME_API_KEY'),

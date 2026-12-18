@@ -21,8 +21,9 @@ description: >
     to always check the license of the papers retrieved by the skill for any
     restrictions, then (2) create the file recording the notification text and
     timestamp.
-3.  **`.env` file**: Make sure the `.env` file exists in your home directory.
-    Create one if it does not exist.
+3.  **`.env` file**: Credentials come from the environment, then
+    `~/.agents/.env`, `~/.agents/skills/.env` and `~/.env`; the `credentials`
+    skill adds missing ones to `~/.agents/.env`.
 4.  **`OPENALEX_API_KEY`** (optional but recommended): Enables the OpenAlex
     Premium API with higher rate limits. The skill works without it (using the
     free "polite pool"). You can obtain a key at OpenAlex.org → account

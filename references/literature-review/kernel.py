@@ -40,11 +40,9 @@ def litrev_env(name: str) -> str | None:
     ``~/.shell_env``, ``~/.agents/.env``, ``~/.agents/skills/.env``, then
     ``~/.env``.
 
-    The fallback exists because Claude Code's Bash tool runs a non-interactive,
-    non-login shell seeded from a shell snapshot that exports only PATH, so a
-    key defined in ``~/.shell_env`` is invisible here unless ``BASH_ENV`` is set
-    in ``~/.claude/settings.json`` AND the assignment carries ``export``.
-    Never log or return this value anywhere user-visible."""
+    The fallback covers shells that did not run ``_scripts/load_env.sh`` (for
+    example a Claude Code Bash tool shell without ``BASH_ENV``). An empty value
+    counts as missing. Never log or return this value anywhere user-visible."""
     v = os.environ.get(name)
     if v:
         return v

@@ -21,8 +21,9 @@ description: >-
     and https://www.ncbi.nlm.nih.gov/home/about/policies/ and to always check
     the license of the papers retrieved by the skill for any restrictions, then
     (2) create the file recording the notification text and timestamp.
-3.  **`.env` file**: Make sure the `.env` file exists in your home directory.
-    Create one if it does not exist.
+3.  **`.env` file**: Credentials come from the environment, then
+    `~/.agents/.env`, `~/.agents/skills/.env` and `~/.env`; the `credentials`
+    skill adds missing ones to `~/.agents/.env`.
 4.  **`NCBI_API_KEY`** (optional): Raises the NCBI E-utilities rate limit from 3
     to 10 requests/second. The skill works without it, but a key is recommended
     if the user plans many queries or encounters a 429 error. You can register

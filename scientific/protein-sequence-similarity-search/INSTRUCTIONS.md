@@ -19,8 +19,9 @@ description: >
     to check the terms at https://www.ebi.ac.uk/jdispatcher/sss/ncbiblast and
     https://colabfold.com, then (2) create the file recording the notification
     text and timestamp.
-3.  **`.env` file**: Make sure the `.env` file exists in your home directory.
-    Create one if it does not exist.
+3.  **`.env` file**: Credentials come from the environment, then
+    `~/.agents/.env`, `~/.agents/skills/.env` and `~/.env`; the `credentials`
+    skill adds missing ones to `~/.agents/.env`.
 4.  **`USER_EMAIL`** (optional but recommended): Recommended by the EBI for
     BLAST job tracking, but the skill works without it. You **MUST** use the
     safe credentials protocol in the `credentials` skill to check for and

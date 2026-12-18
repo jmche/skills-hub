@@ -15,30 +15,33 @@ into the agent context or the conversation history.
 ## Safe Verification (No Leaks)
 
 As soon as a skill that requires a credential or API key looks relevant to the
-user's request, you **MUST** immediately verify if the credential is present in
-the `.env` file (typically located in your home directory `~/.env` or the
-project root) — **before doing any other work** for that skill.
+user's request, you **MUST** immediately verify if the credential is present —
+**before doing any other work** for that skill. The helper scripts read a
+credential from the environment first, then from `~/.agents/.env`,
+`~/.agents/skills/.env` and `~/.env`, so it counts as present when any of these
+holds a non-empty value.
 
 **CRITICAL**: You must verify the presence of the credential *without* printing
 its value to the terminal or reading it into your context.
 
 ### How to verify:
 
-Use `grep` in quiet and suppress-errors mode (`-sq`) to check if the variable is
-defined in `~/.env`. The `-s` flag ensures the command works cleanly even if
-`~/.env` does not exist yet.
+Test the environment variable with `[ -n ... ]` (prints nothing), then use
+`grep` in quiet and suppress-errors mode (`-sq`) on the three files. The `-s`
+flag ensures the command works cleanly when a file does not exist; lines may
+carry a leading `export`.
 
 ```bash
-grep -sq "^CREDENTIAL_NAME=" ~/.env
+[ -n "${CREDENTIAL_NAME:-}" ] || grep -sqE "^(export[[:space:]]+)?CREDENTIAL_NAME=[\"']?[^\"'[:space:]#]" ~/.agents/.env ~/.agents/skills/.env ~/.env
 ```
 
-Replace `CREDENTIAL_NAME` with the actual credential name required by the
-calling skill (e.g., `ALPHAGENOME_API_KEY` or `USER_EMAIL`).
+Replace `CREDENTIAL_NAME` (both places) with the actual credential name required
+by the calling skill (e.g., `ALPHAGENOME_API_KEY` or `USER_EMAIL`).
 
 -   If the command **succeeds** (exit code 0), the credential is present. You
     can proceed.
 -   If the command **fails** (any non-zero exit code — whether the credential is
-    missing or the `.env` file does not exist yet), the credential is missing.
+    missing or none of the files exists yet), the credential is missing.
     You **MUST IMMEDIATELY** stop and prompt the user to add it using the
     instructions in
     [Prompting the User to Add Credentials](#prompting-the-user-to-add-credentials)
@@ -49,11 +52,11 @@ calling skill (e.g., `ALPHAGENOME_API_KEY` or `USER_EMAIL`).
 > attempt to execute any tools or scripts from the calling skill, nor should you
 > conclude the turn by simply reporting the missing key. You **MUST
 > IMMEDIATELY** generate the appropriate terminal command from the templates
-> below and prompt the user to run it. The template command will create the
-> `.env` file if it does not already exist.
+> below and prompt the user to run it. The template command will create
+> `~/.agents/.env` if it does not already exist.
 
-**NEVER** run `cat ~/.env`, `grep "VAR" ~/.env` (without `-q`), `echo $VAR`, or
-`printenv` to check for credentials.
+**NEVER** run `cat` on any `.env` file, `grep "VAR"` on one (without `-q`),
+`echo $VAR`, or `printenv` to check for credentials.
 
 ## Prompting the User to Add Credentials
 
@@ -63,12 +66,9 @@ This would leak the value into the agent's context and the conversation history.
 Instead, you **MUST** generate a specific command for the user to run in their
 terminal by replacing the placeholders in one of the templates below.
 
-**CRITICAL**: Before presenting the command to the user, you **MUST** replace:
-
--   `CREDENTIAL_NAME` with the actual variable name needed (e.g.,
-    `ALPHAGENOME_API_KEY`, `USER_EMAIL`).
--   `ENV_FILE` with the resolved literal path to the `.env` file (usually
-    `~/.env`).
+**CRITICAL**: Before presenting the command to the user, you **MUST** replace
+`CREDENTIAL_NAME` (both places) with the actual variable name needed (e.g.,
+`ALPHAGENOME_API_KEY`, `USER_EMAIL`).
 
 ### Template
 
@@ -80,16 +80,17 @@ with the appropriate registration link or instructions provided by the calling
 skill so they know how to obtain the value if they do not have one.
 
 ```bash
-printf "Enter CREDENTIAL_NAME (typing hidden): " && read -s val && echo && echo "CREDENTIAL_NAME=$val" >> "ENV_FILE" && echo "Saved."
+printf "Enter CREDENTIAL_NAME (typing hidden): " && read -rs val && echo && mkdir -p ~/.agents && touch ~/.agents/.env && chmod 600 ~/.agents/.env && printf 'export CREDENTIAL_NAME="%s"\n' "$val" >> ~/.agents/.env && unset val && echo "Saved."
 ```
 
 ## Running scripts requiring credentials
 
 All helper scripts inside the calling skills load these credentials
-automatically from the `.env` file using `dotenv`.
+automatically from `~/.agents/.env`, `~/.agents/skills/.env` and `~/.env`
+using `dotenv` when the environment does not already hold them.
 
 **You do NOT need to** manually read the keys, export them to the shell
 environment, or pass them as CLI arguments, when calling the helper scripts that
-require them. As long as you have verified the key is present in `.env` using
-the safe protocol above, simply run the script directly — the script will load
-the credential automatically.
+require them. As long as you have verified the key is present using the safe
+protocol above, simply run the script directly — the script will load the
+credential automatically.

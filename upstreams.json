@@ -34,7 +34,7 @@
     "license": "MIT",
     "license_files": ["LICENSE.md"],
     "rename": { "SKILL.md": "INSTRUCTIONS.md" },
-    "note": "only the listed skills; references/literature-review, database-lookup, citation-management and pyzotero carry local changes and are synced by hand; sync to latest stable tag",
+    "note": "only the listed skills; references/literature-review, database-lookup, citation-management and pyzotero carry local changes and are synced by hand (keep, among others, their reading of ~/.agents/.env and ~/.agents/skills/.env); sync to latest stable tag",
     "patches": {
       "ncats-arax": {
         "patch": "patches/k-dense/ncats-arax.patch",

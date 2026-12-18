@@ -203,8 +203,8 @@ curl -fsSL https://raw.githubusercontent.com/jmche/skills-hub/main/install.sh | 
 许多技能受益于 API key（OpenAlex、NCBI、Exa、OpenRouter…）。完整清单与申请链接见
 [`env.example`](env.example)。把需要的行复制到 `~/.agents/.env`（或本 README 旁的 `.env`），填上值。
 
-安装器（包括 `curl | bash` 一行命令安装）会让 `~/.bashrc`、`~/.profile`、`~/.zshrc` 和
-Claude Code 的 `BASH_ENV` 加载 [`_scripts/load_env.sh`](_scripts/load_env.sh)。它依次加载
+安装器（包括 `curl | bash` 一行命令安装）会让已存在的 `~/.bashrc`、`~/.profile`、`~/.bash_profile`，
+zsh 用户的 `~/.zshenv`，以及 Claude Code 的 `BASH_ENV` 加载 [`_scripts/load_env.sh`](_scripts/load_env.sh)。它依次加载
 `~/.agents/skills/.env`、`~/.agents/.env`、`~/.shell_env`，后加载的覆盖先加载的；安装器随后用
 `bash -lc` 检查 key 是否可见。安装后请打开新的终端或 agent 会话。本仓库自己维护的技能，
 其脚本在环境变量里没有 key 时，也会直接读取这两个 `.env` 文件。

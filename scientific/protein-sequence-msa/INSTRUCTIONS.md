@@ -20,8 +20,9 @@ description: >
     https://www.ebi.ac.uk/jdispatcher/msa/clustalo and
     https://www.ebi.ac.uk/about/terms-of-use/, then (2) create the file
     recording the notification text and timestamp.
-3.  **`.env` file**: Make sure the `.env` file exists in your home directory.
-    Create one if it does not exist.
+3.  **`.env` file**: Credentials come from the environment, then
+    `~/.agents/.env`, `~/.agents/skills/.env` and `~/.env`; the `credentials`
+    skill adds missing ones to `~/.agents/.env`.
 4.  **`USER_EMAIL`**: Required by the wrapper script for Clustal Omega job
     tracking (recommended by the EBI). You **MUST** use the safe credentials
     protocol in the `credentials` skill to check for and request this credential

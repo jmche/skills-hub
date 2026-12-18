@@ -217,8 +217,9 @@ Many skills benefit from keys (OpenAlex, NCBI, Exa, OpenRouter, …). The full l
 signup links lives in [`env.example`](env.example). Copy the lines you need into
 `~/.agents/.env` (or `.env` next to this README) and fill in the values.
 
-The installer, `curl | bash` included, makes `~/.bashrc`, `~/.profile`, `~/.zshrc` and
-Claude Code's `BASH_ENV` load [`_scripts/load_env.sh`](_scripts/load_env.sh), which sources
+The installer, `curl | bash` included, makes the existing `~/.bashrc`, `~/.profile` and
+`~/.bash_profile`, `~/.zshenv` for zsh users, and Claude Code's `BASH_ENV` load
+[`_scripts/load_env.sh`](_scripts/load_env.sh), which sources
 `~/.agents/skills/.env`, `~/.agents/.env` and `~/.shell_env` (a later file overrides an
 earlier one), and verifies that keys are visible under `bash -lc`. Open a new terminal
 or agent session afterwards. Scripts of the skills maintained in this repository also

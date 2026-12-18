@@ -19,8 +19,9 @@ description: >
     the user to check the terms at https://open.fda.gov/apis/ and
     https://open.fda.gov/license, then (2) create the file recording the
     notification text and timestamp.
-3.  **`.env` file**: Make sure the `.env` file exists in your home directory.
-    Create one if it does not exist.
+3.  **`.env` file**: Credentials come from the environment, then
+    `~/.agents/.env`, `~/.agents/skills/.env` and `~/.env`; the `credentials`
+    skill adds missing ones to `~/.agents/.env`.
 4.  **`FDA_API_KEY`** (optional but recommended): Raises the daily request limit
     from 1,000 to 120,000. The skill works without it, but an agent can easily
     exhaust the keyless limit in a single session. You can register for a free
