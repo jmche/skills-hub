@@ -122,7 +122,8 @@ def search_ontology(
 
 
 def main(argv: Sequence[str] | None = None) -> None:
-  dotenv.load_dotenv(os.path.expanduser("~/.env"))
+  for env_file in ("~/.agents/.env", "~/.agents/skills/.env", "~/.env"):
+    dotenv.load_dotenv(os.path.expanduser(env_file))
   parser = argparse.ArgumentParser(
       description="Resolves ontology terms by searching available tracks."
   )

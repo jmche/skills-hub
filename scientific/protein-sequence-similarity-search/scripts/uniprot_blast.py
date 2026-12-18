@@ -266,7 +266,8 @@ def _run_blast(query_input, json_file, databases, tty):
 
 
 def main():
-  dotenv.load_dotenv(os.path.expanduser("~/.env"))
+  for env_file in ("~/.agents/.env", "~/.agents/skills/.env", "~/.env"):
+    dotenv.load_dotenv(os.path.expanduser(env_file))
   parser = argparse.ArgumentParser(
       description=(
           "Query EBI NCBI BLAST with a FASTA file or raw sequence string."

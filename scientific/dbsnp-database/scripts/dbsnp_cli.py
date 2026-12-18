@@ -551,7 +551,8 @@ def cmd_search_region(args):
 
 
 def main():
-  dotenv.load_dotenv(os.path.expanduser("~/.env"))
+  for env_file in ("~/.agents/.env", "~/.agents/skills/.env", "~/.env"):
+    dotenv.load_dotenv(os.path.expanduser(env_file))
   parser = argparse.ArgumentParser(
       description="Query NCBI dbSNP via Variation Services and E-utilities."
   )

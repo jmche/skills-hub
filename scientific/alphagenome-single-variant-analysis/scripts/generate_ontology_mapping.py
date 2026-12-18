@@ -160,7 +160,8 @@ def get_tissue_ontology_mapping_path(resource_dir: str) -> str:
 
 
 def main():
-  dotenv.load_dotenv(os.path.expanduser('~/.env'))
+  for env_file in ('~/.agents/.env', '~/.agents/skills/.env', '~/.env'):
+    dotenv.load_dotenv(os.path.expanduser(env_file))
   script_dir = os.path.dirname(os.path.abspath(__file__))
   resource_dir = os.path.join(script_dir, '..', 'resources')
   generate_mapping_file(get_tissue_ontology_mapping_path(resource_dir))

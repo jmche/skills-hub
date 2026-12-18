@@ -524,7 +524,8 @@ def main(argv: Sequence[str]) -> None:
   Args:
       argv: Command line arguments, including the executable name.
   """
-  dotenv.load_dotenv(os.path.expanduser("~/.env"))
+  for env_file in ("~/.agents/.env", "~/.agents/skills/.env", "~/.env"):
+    dotenv.load_dotenv(os.path.expanduser(env_file))
   parser = argparse.ArgumentParser(description="OpenAlex API CLI Utility")
 
   # Global arguments applying to all subcommands.

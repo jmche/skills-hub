@@ -268,7 +268,8 @@ def analyze_splicing(
 
 def main(argv: Sequence[str] | None = None) -> None:
   """Main entry point for the splicing analysis CLI tool."""
-  dotenv.load_dotenv(os.path.expanduser('~/.env'))
+  for env_file in ('~/.agents/.env', '~/.agents/skills/.env', '~/.env'):
+    dotenv.load_dotenv(os.path.expanduser(env_file))
   parser = argparse.ArgumentParser(
       description='Quantitative analysis of splicing effects.'
   )

@@ -3,7 +3,7 @@ name: citation-management
 description: Comprehensive citation management for academic research. Search OpenAlex, PubMed, and Google Scholar for papers, extract accurate metadata, validate citations, and generate properly formatted BibTeX entries. This skill should be used when you need to find papers, verify citation information, convert DOIs to BibTeX, or ensure reference accuracy in scientific writing.
 allowed-tools: Read Write Edit Bash WebSearch WebFetch
 license: MIT License
-compatibility: Requires Python 3.9+ with requests. Google Scholar search additionally needs scholarly. Needs network access to api.openalex.org, api.crossref.org, eutils.ncbi.nlm.nih.gov, pmc.ncbi.nlm.nih.gov, doi.org, export.arxiv.org, and api.datacite.org.
+compatibility: Requires Python 3.9+ with requests and python-dotenv. Google Scholar search additionally needs scholarly. Needs network access to api.openalex.org, api.crossref.org, eutils.ncbi.nlm.nih.gov, pmc.ncbi.nlm.nih.gov, doi.org, export.arxiv.org, and api.datacite.org.
 metadata:
   version: "2.3"
   last-reviewed: "2026-09-30"
@@ -295,8 +295,12 @@ references are illustrative unless recorded as live smoke tests there.
 ### Required Python Packages
 
 ```bash
-uv pip install requests  # HTTP access to CrossRef, PubMed, OpenAlex, arXiv
+uv pip install requests python-dotenv  # HTTP access to CrossRef, PubMed, OpenAlex, arXiv; API keys from ~/.agents/.env
 ```
+
+`search_pubmed.py`, `search_openalex.py` and `extract_metadata.py` read
+`NCBI_API_KEY` / `NCBI_EMAIL` / `OPENALEX_API_KEY` from the environment, then
+from `~/.agents/.env`, `~/.agents/skills/.env` and `~/.env`.
 
 BibTeX parsing, rendering, deduplication, and validation are standard library
 (`scripts/_common.py`). `format_bibtex.py` needs no third-party packages;

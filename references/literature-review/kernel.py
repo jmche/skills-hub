@@ -32,12 +32,13 @@ import urllib.request
 DOI_PATTERN = r"10\.\d{4,9}/[^\s\"'`\]\}—–&|]+"
 
 
-SHELL_ENV_FILES = ("~/.shell_env", "~/.env")
+SHELL_ENV_FILES = ("~/.shell_env", "~/.agents/.env", "~/.agents/skills/.env", "~/.env")
 
 
 def litrev_env(name: str) -> str | None:
     """Read ``name`` from the process environment, falling back to parsing
-    ``~/.shell_env`` then ``~/.env``.
+    ``~/.shell_env``, ``~/.agents/.env``, ``~/.agents/skills/.env``, then
+    ``~/.env``.
 
     The fallback exists because Claude Code's Bash tool runs a non-interactive,
     non-login shell seeded from a shell snapshot that exports only PATH, so a
@@ -95,7 +96,7 @@ def litrev_openalex_key() -> str:
     (keyless calls fail with 409/429; OpenAlex takes no mailto parameter).
 
     Resolution order: ``OPENALEX_API_KEY`` in the environment, then a parse of
-    ``~/.shell_env`` / ``~/.env``. Raises RuntimeError with actionable guidance
+    the files in ``SHELL_ENV_FILES``. Raises RuntimeError with actionable guidance
     when no key is available — callers must NOT fall back to anonymous calls."""
     k = litrev_env("OPENALEX_API_KEY")
     if k:
@@ -103,11 +104,9 @@ def litrev_openalex_key() -> str:
     raise RuntimeError(
         "OpenAlex requires a free API key and none was found. Skip "
         "OpenAlex-backed steps (search_openalex / expand_citations); keyless "
-        "calls are unsupported. Fix: put the key in ~/.shell_env as "
-        "`export OPENALEX_API_KEY=...` (the `export` is required — without it "
-        "the value stays a shell-local variable and never reaches Python), and "
-        'make sure ~/.claude/settings.json has "BASH_ENV": "/home/<user>/.shell_env" '
-        "in its env block. Get a free key at https://openalex.org/settings/api."
+        "calls are unsupported. Fix: put the key in ~/.agents/.env as "
+        "`export OPENALEX_API_KEY=...`. Get a free key at "
+        "https://openalex.org/settings/api."
     )
 
 

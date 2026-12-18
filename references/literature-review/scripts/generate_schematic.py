@@ -43,10 +43,11 @@ FORWARDED_ENV_VARS = (
 def resolve_api_key(explicit=None):
     """Resolve the OpenRouter key from --api-key, the environment, then any .env file.
 
-    The .env scan walks up from the working directory and finally checks the
-    script's own directory, so running from anywhere inside a project picks up
-    the key at its root. The child process is handed the resolved value through
-    build_subprocess_env, so it never has to repeat this search.
+    The .env scan walks up from the working directory, then checks the
+    script's own directory, ~/.agents and ~/.agents/skills, so running from
+    anywhere inside a project picks up the key at its root. The child process
+    is handed the resolved value through build_subprocess_env, so it never has
+    to repeat this search.
     """
     if explicit:
         return explicit
@@ -56,7 +57,8 @@ def resolve_api_key(explicit=None):
         return from_env
 
     cwd = Path.cwd()
-    for directory in [cwd, *cwd.parents, Path(__file__).resolve().parent]:
+    agents = Path.home() / ".agents"
+    for directory in [cwd, *cwd.parents, Path(__file__).resolve().parent, agents, agents / "skills"]:
         env_file = directory / ".env"
         if not env_file.is_file():
             continue
@@ -69,7 +71,7 @@ def resolve_api_key(explicit=None):
             if line.startswith("#") or "=" not in line:
                 continue
             name, _, value = line.partition("=")
-            if name.strip() == "OPENROUTER_API_KEY":
+            if name.split() in (["OPENROUTER_API_KEY"], ["export", "OPENROUTER_API_KEY"]):
                 value = value.strip().strip('"').strip("'")
                 if value:
                     return value

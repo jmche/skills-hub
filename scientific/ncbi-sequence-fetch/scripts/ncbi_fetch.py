@@ -1071,7 +1071,8 @@ def _write_output(
 
 
 def main() -> None:
-  dotenv.load_dotenv(os.path.expanduser('~/.env'))
+  for env_file in ('~/.agents/.env', '~/.agents/skills/.env', '~/.env'):
+    dotenv.load_dotenv(os.path.expanduser(env_file))
   parser = argparse.ArgumentParser(
       description='NCBI E-utilities wrapper for sequence retrieval.',
   )

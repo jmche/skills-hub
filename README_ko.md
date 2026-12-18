@@ -212,14 +212,15 @@ curl -fsSL https://raw.githubusercontent.com/jmche/skills-hub/main/install.sh | 
 ## API 키
 
 많은 스킬이 API 키를 사용합니다(OpenAlex, NCBI, Exa, OpenRouter 등). 전체 목록과
-발급처는 [`env.example`](env.example) 참조. 실제 값은 `~/.shell_env`(또는 이
-README 옆의 `.env`)에 넣고 `~/.bashrc` **와** `~/.profile` 양쪽에서 source:
+발급처는 [`env.example`](env.example) 참조. 필요한 줄을 `~/.agents/.env`(또는 이
+README 옆의 `.env`)에 복사하고 값을 채우세요.
 
-```sh
-[ -f "$HOME/.shell_env" ] && . "$HOME/.shell_env"
-```
-
-설치기가 설정을 도우며 `bash -lc`로 비대화 셸에서도 키가 보이는지 검증합니다.
+설치기(`curl | bash` 포함)는 `~/.bashrc`, `~/.profile`, `~/.zshrc`와 Claude Code의
+`BASH_ENV`가 [`_scripts/load_env.sh`](_scripts/load_env.sh)를 불러오도록 설정합니다. 이 파일은
+`~/.agents/skills/.env`, `~/.agents/.env`, `~/.shell_env`를 차례로 source하며 나중 파일이
+앞의 값을 덮어씁니다. 설치기는 `bash -lc`로 키가 보이는지 검증합니다. 설치 후 새 터미널이나
+에이전트 세션을 여세요. 이 저장소가 직접 관리하는 스킬의 스크립트는 환경 변수에 키가 없으면
+두 `.env` 파일을 직접 읽습니다.
 
 ## 설계 노트
 

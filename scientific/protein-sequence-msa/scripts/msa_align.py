@@ -147,7 +147,8 @@ def _align_sequences(
 
 
 def main() -> None:
-  dotenv.load_dotenv(os.path.expanduser("~/.env"))
+  for env_file in ("~/.agents/.env", "~/.agents/skills/.env", "~/.env"):
+    dotenv.load_dotenv(os.path.expanduser(env_file))
   parser = argparse.ArgumentParser(
       description="MSA computation using EBI Clustal Omega."
   )

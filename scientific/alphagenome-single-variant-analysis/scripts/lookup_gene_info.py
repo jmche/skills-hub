@@ -263,7 +263,8 @@ def run_transcript_lookup(
 
 
 def main(argv: Sequence[str] | None = None) -> None:
-  dotenv.load_dotenv(os.path.expanduser('~/.env'))
+  for env_file in ('~/.agents/.env', '~/.agents/skills/.env', '~/.env'):
+    dotenv.load_dotenv(os.path.expanduser(env_file))
   parser = argparse.ArgumentParser(
       description='Lookup gene and transcript info using GTF data.'
   )

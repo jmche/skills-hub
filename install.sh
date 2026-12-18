@@ -17,7 +17,9 @@ set -euo pipefail
 #      Selection (--select): unselected entries go to skills-hidden as well.
 #   3. Detect installed coding agents and ask which hosts to link (or link all
 #      in non-interactive mode). Symlinks are purely additive and idempotent.
-#   4. Offer API-key setup (~/.shell_env; see env.example for the key list).
+#   4. API keys: load ~/.agents/skills/.env, ~/.agents/.env and ~/.shell_env
+#      from ~/.bashrc, ~/.profile, ~/.zshrc and Claude Code's BASH_ENV
+#      (see env.example for the key list).
 #
 # Flags:
 #   --yes            non-interactive: install everything public, link all
@@ -287,17 +289,19 @@ else
   if [ ! -t 0 ]; then
     echo "[4/4] (non-interactive) API-key check"
   fi
+  # shell startup files and Claude Code are always set to load ~/.agents/skills/.env,
+  # ~/.agents/.env and ~/.shell_env; the .env keys are merged into ~/.shell_env only
+  # when it already exists or the user agrees
   if [ -f "$HOME/.shell_env" ]; then
     python3 _scripts/install_env.py
   else
-    echo "[4/4] ~/.shell_env not found — key template: env.example"
+    echo "[4/4] ~/.shell_env not found — put keys in ~/.agents/.env (template: env.example)"
+    ANS=n
     if [ -t 0 ]; then
-      printf "      run key setup now? [y/N] "
+      printf "      also create ~/.shell_env and merge the .env keys into it? [y/N] "
       read -r ANS || ANS=n
-      case "$ANS" in y|Y) python3 _scripts/install_env.py ;; *) echo "      skipped." ;; esac
-    else
-      echo "      skipped (run later: bash install.sh --skip-hosts --select)"
     fi
+    case "$ANS" in y|Y) python3 _scripts/install_env.py ;; *) python3 _scripts/install_env.py --no-merge ;; esac
   fi
 fi
 

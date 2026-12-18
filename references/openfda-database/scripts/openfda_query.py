@@ -498,7 +498,8 @@ def parse_args() -> argparse.Namespace:
 
 
 def main():
-  dotenv.load_dotenv(os.path.expanduser("~/.env"))
+  for env_file in ("~/.agents/.env", "~/.agents/skills/.env", "~/.env"):
+    dotenv.load_dotenv(os.path.expanduser(env_file))
   main_args = parse_args()
   if main_args.command == "search":
     cmd_search(main_args)

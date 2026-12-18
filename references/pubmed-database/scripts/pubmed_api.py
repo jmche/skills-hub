@@ -633,7 +633,8 @@ def _coerce_arg(value: str, annotation):
 
 
 def main():
-  dotenv.load_dotenv(os.path.expanduser("~/.env"))
+  for env_file in ("~/.agents/.env", "~/.agents/skills/.env", "~/.env"):
+    dotenv.load_dotenv(os.path.expanduser(env_file))
   if len(sys.argv) < 3:
     print("Usage: pubmed_api.py <output_file> <func> [--flag val]")
     print(f"Available: {', '.join(FUNCTIONS.keys())}")

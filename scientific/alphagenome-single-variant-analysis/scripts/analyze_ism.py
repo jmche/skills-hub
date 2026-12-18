@@ -271,7 +271,8 @@ def analyze_ism(
 
 def main(argv: Sequence[str] | None = None) -> None:
   """Main entry point for the ISM analysis CLI tool."""
-  dotenv.load_dotenv(os.path.expanduser('~/.env'))
+  for env_file in ('~/.agents/.env', '~/.agents/skills/.env', '~/.env'):
+    dotenv.load_dotenv(os.path.expanduser(env_file))
   parser = argparse.ArgumentParser(
       description='Generate ISM Sequence Logo for a variant.'
   )

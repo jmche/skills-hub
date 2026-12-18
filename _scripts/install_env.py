@@ -2,18 +2,26 @@
 """install_env.py - idempotent shell-environment installer.
 
 Does three things (all repeatable; existing items are skipped):
-  1. ~/.bashrc and ~/.profile: ensure the core line
-        [ -f "$HOME/.shell_env" ] && . "$HOME/.shell_env"
-     exists, placed BEFORE the interactive guard ("case $- in" /
-     "If not running interactively"). Skipped when already present.
+  1. Load _scripts/load_env.sh (it sources ~/.agents/skills/.env, then
+     ~/.agents/.env, then ~/.shell_env) at shell start:
+     - ~/.bashrc, ~/.profile and (when present) ~/.zshrc get the line
+        [ -f "$HOME/.agents/skills/_scripts/load_env.sh" ] && . "$HOME/.agents/skills/_scripts/load_env.sh"
+       placed BEFORE the interactive guard ("case $- in" /
+       "If not running interactively"). Skipped when already present.
+     - Claude Code (~/.claude present): env.BASH_ENV in
+       ~/.claude/settings.json points at load_env.sh, because its tool
+       shells read none of the startup files. A BASH_ENV that points
+       elsewhere than ~/.shell_env is left alone and reported.
      A .bak.TIMESTAMP copy is made before any edit.
   2. Merge missing KEY=VALUE pairs from source env files (~/.agents/.env,
      then ~/.agents/skills/.env) into ~/.shell_env: existing keys are
      kept as-is; new keys appended with a dated comment. Creates
-     ~/.shell_env if missing; forces 0600 permissions.
+     ~/.shell_env if missing; forces 0600 permissions. Skipped with
+     --no-merge.
   3. Verify: `bash -lc` checks that imported keys are non-empty
      (values are never printed).
 """
+import json
 import datetime
 import os
 import re
@@ -22,7 +30,8 @@ import subprocess
 import sys
 
 HOME = os.path.expanduser('~')
-CORE = '[ -f "$HOME/.shell_env" ] && . "$HOME/.shell_env"'
+LOADER = os.path.join(HOME, '.agents', 'skills', '_scripts', 'load_env.sh')
+CORE = '[ -f "$HOME/.agents/skills/_scripts/load_env.sh" ] && . "$HOME/.agents/skills/_scripts/load_env.sh"'
 STAMP = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
 DATE = datetime.date.today().isoformat()
 shell_env = os.path.join(HOME, '.shell_env')
@@ -46,7 +55,7 @@ def ensure_core_line(path: str) -> str:
         if guard.match(ln):
             insert_at = i
             break
-    block = ['# --- API keys: centralized in ~/.shell_env (before interactive guard) ---\n',
+    block = ['# --- API keys: ~/.agents/skills/.env, ~/.agents/.env, ~/.shell_env (before interactive guard) ---\n',
              CORE + '\n', '\n']
     if insert_at is None:
         if lines and not lines[-1].endswith('\n'):
@@ -62,6 +71,33 @@ def ensure_core_line(path: str) -> str:
         f.writelines(lines)
     ts(); print(f'{os.path.basename(path)}: core line {action} (backup: {os.path.basename(bak)})')
     return action
+
+def ensure_claude_bash_env() -> str:
+    """Point Claude Code's BASH_ENV at load_env.sh. Returns skipped|set|kept|absent."""
+    claude = os.path.join(HOME, '.claude')
+    if not os.path.isdir(claude):
+        ts(); print('Claude Code: ~/.claude missing; skipped'); return 'absent'
+    path = os.path.join(claude, 'settings.json')
+    data = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else {}
+    env = data.setdefault('env', {})
+    cur = env.get('BASH_ENV', '')
+    if cur == LOADER:
+        ts(); print('Claude Code: BASH_ENV already points at load_env.sh -> skipped'); return 'skipped'
+    if cur and os.path.expanduser(cur.replace('$HOME', HOME)) != shell_env:
+        ts(); print(f'Claude Code: BASH_ENV is {cur}; kept (source {LOADER} from it to load the skill keys)')
+        return 'kept'
+    env['BASH_ENV'] = LOADER
+    if os.path.exists(path):
+        bak = f'{path}.bak.{STAMP}'
+        shutil.copy2(path, bak)
+        note = f' (backup: {os.path.basename(bak)})'
+    else:
+        note = ''
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+        f.write('\n')
+    ts(); print(f'Claude Code: BASH_ENV set to load_env.sh{note}')
+    return 'set'
 
 def parse_env_lines(path: str):
     """yield (key, value) for real KEY=VALUE lines (export optional)."""
@@ -115,15 +151,20 @@ def verify(keys):
         mark = 'OK ' if r.stdout.strip() == 'yes' else 'MISS'
         print(f'        {mark} {k}')
 
-def main(dry=False):
+def main(dry=False, merge=True):
     ts(); print('-- 1/3 shell startup files --')
     if dry:
-        print('  [dry] (dry) would check ~/.bashrc ~/.profile')
+        print('  [dry] (dry) would check ~/.bashrc ~/.profile ~/.zshrc ~/.claude/settings.json')
     else:
         ensure_core_line(os.path.join(HOME, '.bashrc'))
         ensure_core_line(os.path.join(HOME, '.profile'))
+        if os.path.isfile(os.path.join(HOME, '.zshrc')):
+            ensure_core_line(os.path.join(HOME, '.zshrc'))
+        ensure_claude_bash_env()
     ts(); print('-- 2/3 merge env into ~/.shell_env --')
-    added = 0 if dry else merge_into_shell_env()
+    if not merge:
+        print('  (--no-merge) skipped')
+    added = 0 if dry or not merge else merge_into_shell_env()
     if dry:
         for src in sources:
             for k, _ in parse_env_lines(src):
@@ -143,4 +184,4 @@ def main(dry=False):
     ts(); print('DONE')
 
 if __name__ == '__main__':
-    main(dry='--dry-run' in sys.argv)
+    main(dry='--dry-run' in sys.argv, merge='--no-merge' not in sys.argv)

@@ -354,7 +354,8 @@ def render_zoom_view(
 
 def main(argv: list[str] | None = None) -> None:
   """Main entry point for the region visualization CLI tool."""
-  dotenv.load_dotenv(os.path.expanduser('~/.env'))
+  for env_file in ('~/.agents/.env', '~/.agents/skills/.env', '~/.env'):
+    dotenv.load_dotenv(os.path.expanduser(env_file))
   parser = argparse.ArgumentParser(
       description='Visualize regional model predictions.'
   )

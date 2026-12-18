@@ -19,6 +19,7 @@ import sys
 import time
 from typing import Dict, List, Optional
 
+import dotenv
 import requests
 
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
@@ -264,6 +265,8 @@ class OpenAlexSearcher:
 
 def main():
     """Command-line interface."""
+    for env_file in ('~/.agents/.env', '~/.agents/skills/.env', '~/.env'):
+        dotenv.load_dotenv(os.path.expanduser(env_file))
     parser = argparse.ArgumentParser(
         description='Search OpenAlex (optional OPENALEX_API_KEY for account quota)',
         epilog='Example: python search_openalex.py "CRISPR gene editing" --limit 50 --format bibtex'

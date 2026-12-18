@@ -7,6 +7,7 @@ Extract citation metadata from DOI, PMID, arXiv ID, or URL using various APIs.
 import sys
 import os
 import requests
+import dotenv
 import argparse
 import time
 import re
@@ -656,6 +657,8 @@ def read_identifiers(filepath: str) -> List[str]:
 
 def main():
     """Command-line interface."""
+    for env_file in ('~/.agents/.env', '~/.agents/skills/.env', '~/.env'):
+        dotenv.load_dotenv(os.path.expanduser(env_file))
     parser = argparse.ArgumentParser(
         description='Extract citation metadata from DOI, PMID, arXiv ID, or URL',
         epilog='Example: python extract_metadata.py --doi 10.1038/s41586-021-03819-2'

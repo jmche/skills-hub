@@ -113,11 +113,11 @@ def _parse_verdict(text: str) -> Optional[str]:
 def _resolve_api_key(explicit: Optional[str] = None) -> Optional[str]:
     """Resolve the OpenRouter key from --api-key, the environment, then any .env file.
 
-    The .env scan walks up from the working directory and finally checks the
-    script's own directory, so running from anywhere inside a project picks up
-    the key at its root. Only the standard library is used: python-dotenv is a
-    common omission, and a missing optional dependency should not read as a
-    missing credential.
+    The .env scan walks up from the working directory, then checks the
+    script's own directory, ~/.agents and ~/.agents/skills, so running from
+    anywhere inside a project picks up the key at its root. Only the standard
+    library is used: python-dotenv is a common omission, and a missing optional
+    dependency should not read as a missing credential.
     """
     if explicit:
         return explicit
@@ -127,7 +127,8 @@ def _resolve_api_key(explicit: Optional[str] = None) -> Optional[str]:
         return from_env
 
     cwd = Path.cwd()
-    for directory in [cwd, *cwd.parents, Path(__file__).resolve().parent]:
+    agents = Path.home() / ".agents"
+    for directory in [cwd, *cwd.parents, Path(__file__).resolve().parent, agents, agents / "skills"]:
         env_file = directory / ".env"
         if not env_file.is_file():
             continue
@@ -140,7 +141,7 @@ def _resolve_api_key(explicit: Optional[str] = None) -> Optional[str]:
             if line.startswith("#") or "=" not in line:
                 continue
             name, _, value = line.partition("=")
-            if name.strip() == "OPENROUTER_API_KEY":
+            if name.split() in (["OPENROUTER_API_KEY"], ["export", "OPENROUTER_API_KEY"]):
                 value = value.strip().strip('"').strip("'")
                 if value:
                     return value

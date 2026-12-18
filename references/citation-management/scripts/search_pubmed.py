@@ -8,6 +8,7 @@ import sys
 import os
 import re
 import requests
+import dotenv
 import argparse
 import json
 import time
@@ -300,6 +301,8 @@ class PubMedSearcher:
 
 def main():
     """Command-line interface."""
+    for env_file in ('~/.agents/.env', '~/.agents/skills/.env', '~/.env'):
+        dotenv.load_dotenv(os.path.expanduser(env_file))
     parser = argparse.ArgumentParser(
         description='Search PubMed using E-utilities API',
         epilog='Example: python search_pubmed.py "CRISPR gene editing" --limit 100'
