@@ -3,39 +3,27 @@
     "dirs": [
       "docs-figures/archify"
     ],
-    "ref": "v3.2.0"
+    "ref": "v3.3.5"
   },
   "diagram-design": {
     "dirs": [
       "docs-figures/diagram-design"
     ],
-    "ref": "f2f4d49ea8d632f17cf196ba26599277a93f767b"
+    "ref": "f2013f5efdaedc65706aaf4fecedce7687c1223e"
   },
   "hyperframes": {
     "dirs": [
-      "docs-figures/embedded-captions",
-      "docs-figures/faceless-explainer",
       "docs-figures/figma",
-      "docs-figures/general-video",
       "docs-figures/hyperframes",
-      "docs-figures/hyperframes-animation",
-      "docs-figures/hyperframes-audio",
       "docs-figures/hyperframes-cli",
-      "docs-figures/hyperframes-core",
-      "docs-figures/hyperframes-creative",
-      "docs-figures/hyperframes-keyframes",
       "docs-figures/hyperframes-registry",
-      "docs-figures/hyperframes-studio",
       "docs-figures/media-use",
-      "docs-figures/motion-graphics",
-      "docs-figures/music-to-video",
-      "docs-figures/pr-to-video",
-      "docs-figures/product-launch-video",
       "docs-figures/remotion-to-hyperframes",
+      "docs-figures/reverse-any-video",
       "docs-figures/slideshow",
-      "docs-figures/talking-head-recut"
+      "docs-figures/style-sampling"
     ],
-    "ref": "v0.8.181"
+    "ref": "v0.10.46"
   },
   "k-dense": {
     "dirs": [
