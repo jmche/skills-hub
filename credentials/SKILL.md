@@ -19,21 +19,34 @@ user's request, you **MUST** immediately verify if the credential is present —
 **before doing any other work** for that skill. The helper scripts read a
 credential from the environment first, then from `~/.agents/.env`,
 `~/.agents/skills/.env` and `~/.env`, so it counts as present when any of these
-holds a non-empty value.
+holds a non-empty value. Check `~/.shell_env` as well: this library's own loader
+(`_scripts/load_env.sh`) sources it and its installer can create it, so a key may
+live only there — and most machines do not have the file at all, which the `-s`
+flag below turns into a no-op.
 
 **CRITICAL**: You must verify the presence of the credential *without* printing
 its value to the terminal or reading it into your context.
 
 ### How to verify:
 
-Test the environment variable with `[ -n ... ]` (prints nothing), then use
-`grep` in quiet and suppress-errors mode (`-sq`) on the three files. The `-s`
-flag ensures the command works cleanly when a file does not exist; lines may
-carry a leading `export`.
+Test the environment variable with `[ -n ... ]` (prints nothing), then ask each
+file that exists, in a subshell that answers 0 for found and 1 for absent. Lines
+may carry a leading `export`.
 
 ```bash
-[ -n "${CREDENTIAL_NAME:-}" ] || grep -sqE "^(export[[:space:]]+)?CREDENTIAL_NAME=[\"']?[^\"'[:space:]#]" ~/.agents/.env ~/.agents/skills/.env ~/.env
+[ -n "${CREDENTIAL_NAME:-}" ] || ( for f in ~/.agents/.env ~/.agents/skills/.env ~/.env ~/.shell_env; do [ -f "$f" ] && grep -qE "^(export[[:space:]]+)?CREDENTIAL_NAME=[\"']?[^\"'[:space:]#]" "$f" && exit 0; done; exit 1 )
 ```
+
+**One file at a time, and skipped when it is not there, because handing `grep`
+all four at once answers the wrong question.** `grep` exits 2 when any file it
+was named cannot be read, and that 2 outranks a match found in another file, so
+the check reported "not provisioned" for a key that was present whenever one of
+these paths was missing — which is the normal case; most machines have one or two
+of the four. `-s` does not help: it silences the message, not the status. This is
+not one implementation's quirk — measured the same on GNU grep 3.11 and on
+ugrep 7.8.4. Keep the `[ -f ... ]` guard and the per-file loop if you rewrite it;
+a single `grep` over a path list reintroduces the defect, silently and in the
+direction that hides a working credential.
 
 Replace `CREDENTIAL_NAME` (both places) with the actual credential name required
 by the calling skill (e.g., `ALPHAGENOME_API_KEY` or `USER_EMAIL`).
@@ -90,7 +103,9 @@ expands `$` or backticks in it when the file is loaded.
 
 All helper scripts inside the calling skills load these credentials
 automatically from `~/.agents/.env`, `~/.agents/skills/.env` and `~/.env`
-using `dotenv` when the environment does not already hold them.
+using `dotenv` when the environment does not already hold them. A key kept only
+in `~/.shell_env` reaches them through the environment instead, that file being
+sourced by `_scripts/load_env.sh` at shell start rather than read by `dotenv`.
 
 **You do NOT need to** manually read the keys, export them to the shell
 environment, or pass them as CLI arguments, when calling the helper scripts that
