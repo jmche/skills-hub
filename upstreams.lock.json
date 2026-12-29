@@ -3,7 +3,7 @@
     "dirs": [
       "docs-figures/archify"
     ],
-    "ref": "v3.4.0"
+    "ref": "v3.5.0"
   },
   "diagram-design": {
     "dirs": [
@@ -23,7 +23,7 @@
       "docs-figures/slideshow",
       "docs-figures/style-sampling"
     ],
-    "ref": "v0.10.77"
+    "ref": "v0.10.79"
   },
   "k-dense": {
     "dirs": [
